@@ -5,6 +5,15 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+asyncpg://user:password@localhost:5432/spredd_api"
 
+    # Redis (optional — graceful degradation when unavailable)
+    redis_url: str = ""
+    redis_pool_size: int = 10
+
+    # Cache TTLs (seconds)
+    cache_ttl_markets: int = 15
+    cache_ttl_market_detail: int = 5
+    cache_ttl_search: int = 15
+
     # Solana
     solana_rpc_url: str = "https://api.mainnet-beta.solana.com"
 
@@ -51,6 +60,10 @@ class Settings(BaseSettings):
     feed_ws_interval_seconds: int = 5
     feed_canary_interval_seconds: int = 60
     feed_canary_enabled: bool = True
+
+    # Server
+    port: int = 8000
+    log_level: str = "INFO"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

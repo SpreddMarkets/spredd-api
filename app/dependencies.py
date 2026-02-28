@@ -20,43 +20,50 @@ async def get_current_api_key(
     return api_key
 
 
-def require_request_limit(api_key: APIKey = Depends(get_current_api_key)) -> APIKey:
-    bucket = rate_limiter_store.check_request_limit(str(api_key.id), api_key.rate_limit_rpm)
-    if not bucket.consume():
+async def require_request_limit(api_key: APIKey = Depends(get_current_api_key)) -> APIKey:
+    allowed, remaining, reset_in = await rate_limiter_store.check_limit(
+        str(api_key.id), "rpm", api_key.rate_limit_rpm
+    )
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Rate limit exceeded",
             headers={
                 "X-RateLimit-Limit": str(api_key.rate_limit_rpm),
-                "X-RateLimit-Remaining": str(bucket.remaining),
-                "X-RateLimit-Reset": str(int(bucket.reset_in)),
+                "X-RateLimit-Remaining": str(remaining),
+                "X-RateLimit-Reset": str(int(reset_in)),
             },
         )
     return api_key
 
 
-def require_trade_limit(api_key: APIKey = Depends(get_current_api_key)) -> APIKey:
-    # Check both request limit and trade limit
-    req_bucket = rate_limiter_store.check_request_limit(str(api_key.id), api_key.rate_limit_rpm)
-    if not req_bucket.consume():
+async def require_trade_limit(api_key: APIKey = Depends(get_current_api_key)) -> APIKey:
+    # Check request limit
+    allowed, remaining, reset_in = await rate_limiter_store.check_limit(
+        str(api_key.id), "rpm", api_key.rate_limit_rpm
+    )
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Request rate limit exceeded",
             headers={
                 "X-RateLimit-Limit": str(api_key.rate_limit_rpm),
-                "X-RateLimit-Remaining": str(req_bucket.remaining),
-                "X-RateLimit-Reset": str(int(req_bucket.reset_in)),
+                "X-RateLimit-Remaining": str(remaining),
+                "X-RateLimit-Reset": str(int(reset_in)),
             },
         )
-    trade_bucket = rate_limiter_store.check_trade_limit(str(api_key.id), api_key.rate_limit_tpm)
-    if not trade_bucket.consume():
+    # Check trade limit
+    allowed, remaining, reset_in = await rate_limiter_store.check_limit(
+        str(api_key.id), "tpm", api_key.rate_limit_tpm
+    )
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Trade rate limit exceeded",
             headers={
                 "X-RateLimit-Limit": str(api_key.rate_limit_tpm),
-                "X-RateLimit-Remaining": str(trade_bucket.remaining),
-                "X-RateLimit-Reset": str(int(trade_bucket.reset_in)),
+                "X-RateLimit-Remaining": str(remaining),
+                "X-RateLimit-Reset": str(int(reset_in)),
             },
         )
     return api_key

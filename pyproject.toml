@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spredd-api"
-version = "0.1.0"
-description = "Spredd Developer API — Prediction market trading API"
+version = "1.0.0"
+description = "Spredd Terminal Developer API — Prediction market trading API for spreddterminal.com"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -15,6 +15,7 @@ dependencies = [
     "alembic>=1.14.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
+    "email-validator>=2.0.0",
     "httpx>=0.27.0",
     "web3>=7.0.0",
     "eth-account>=0.13.0",
@@ -25,6 +26,7 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "python-dateutil>=2.9.0",
     "base58>=2.1.0",
+    "redis[hiredis]>=5.0.0",
 ]
 
 [project.optional-dependencies]
